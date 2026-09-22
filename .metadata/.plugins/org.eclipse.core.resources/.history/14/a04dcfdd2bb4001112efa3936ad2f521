@@ -1,0 +1,12 @@
+package com.certiverify;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication(scanBasePackages = {"soa", "com.certiverify"})
+public class ApplicationServiceApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(ApplicationServiceApplication.class, args);
+    }
+}

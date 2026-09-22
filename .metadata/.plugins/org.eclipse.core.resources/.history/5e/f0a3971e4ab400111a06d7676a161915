@@ -1,0 +1,5 @@
+package soa.Auth_service.entity;
+
+public class User {
+
+}

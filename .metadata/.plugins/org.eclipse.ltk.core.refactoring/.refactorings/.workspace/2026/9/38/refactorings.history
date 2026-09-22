@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;-1&apos; to &apos;eurekaserver7&apos;" description="Rename resource &apos;-1&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="/-1" name="eurekaserver7" stamp="1789783442322" updateReferences="true"/>
+</session>
