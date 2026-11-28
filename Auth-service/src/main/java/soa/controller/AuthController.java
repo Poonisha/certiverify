@@ -1,6 +1,9 @@
+
 package soa.controller;
 
 import java.util.Map;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,29 +24,32 @@ public class AuthController {
         this.jwtUtil = jwtUtil;
     }
 
-    // User Registration
+    // USER REGISTRATION
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
+    public ResponseEntity<?> register(@Valid @RequestBody User user) {
 
         try {
+            // Every newly registered account gets USER role
+            user.setRole("USER");
+
             User savedUser = authService.register(user);
 
-            return ResponseEntity.ok(
-                Map.of(
+            return ResponseEntity.ok(Map.of(
                     "message", "User registered successfully",
                     "id", savedUser.getId(),
-                    "email", savedUser.getEmail()
-                )
-            );
+                    "email", savedUser.getEmail(),
+                    "role", savedUser.getRole()
+            ));
 
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    // User Login
+    // USER LOGIN
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
+    public ResponseEntity<?> login(
+            @RequestBody Map<String, String> request) {
 
         try {
             String email = request.get("email");
@@ -51,20 +57,21 @@ public class AuthController {
 
             User user = authService.login(email, password);
 
-            String token = jwtUtil.generateToken(user.getEmail());
+            // Generate JWT with email and actual role
+            String token = jwtUtil.generateToken(
+                    user.getEmail(),
+                    user.getRole()
+            );
 
-            return ResponseEntity.ok(
-                Map.of(
+            return ResponseEntity.ok(Map.of(
                     "message", "Login successful",
                     "token", token,
                     "email", user.getEmail(),
                     "role", user.getRole()
-                )
-            );
+            ));
 
         } catch (RuntimeException e) {
-            return ResponseEntity
-                    .status(401)
+            return ResponseEntity.status(401)
                     .body("Invalid email or password");
         }
     }

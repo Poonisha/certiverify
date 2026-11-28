@@ -1,0 +1,22 @@
+
+# STS / Eclipse workspace
+.metadata/
+.settings/
+.classpath
+.project
+
+# Maven build output
+**/target/
+
+# Logs and temporary files
+*.log
+**/netstat
+
+# Secrets and environment files
+.env
+.env.*
+application-local.properties
+
+# Operating system
+Thumbs.db
+.DS_Store

@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CertiVerify | Certificate Verification</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eaf2ff, #f5f7fb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.10);
+        }
+
+        .brand {
+            color: #2457c5;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #667085;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .status {
+            padding: 16px;
+            text-align: center;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            background: #eef2f7;
+            color: #475467;
+        }
+
+        .verified {
+            background: #e8f8ee;
+            color: #168044;
+        }
+
+        .invalid {
+            background: #fdecec;
+            color: #c62828;
+        }
+
+        .details {
+            display: none;
+        }
+
+        .detail {
+            padding: 14px 0;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .detail span {
+            display: block;
+            color: #667085;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .detail strong {
+            color: #202939;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            text-align: center;
+            color: #98a2b3;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        .loading {
+            color: #2457c5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="brand">CertiVerify</div>
+
+        <p class="subtitle">
+            Certificate Authenticity Verification
+        </p>
+
+        <div id="status" class="status loading">
+            Checking certificate...
+        </div>
+
+        <div id="details" class="details">
+
+            <div class="detail">
+                <span>Certificate Number</span>
+                <strong id="certificateNumber"></strong>
+            </div>
+
+            <div class="detail">
+                <span>Recipient Name</span>
+                <strong id="recipientName"></strong>
+            </div>
+
+            <div class="detail">
+                <span>Course Name</span>
+                <strong id="courseName"></strong>
+            </div>
+
+            <div class="detail">
+                <span>Issue Date</span>
+                <strong id="issueDate"></strong>
+            </div>
+
+            <div class="detail">
+                <span>Certificate Status</span>
+                <strong id="certificateStatus"></strong>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            CertiVerify | Secure Certificate Verification
+        </div>
+
+    </div>
+
+    <script>
+
+        const certificateNumber =
+            new URLSearchParams(window.location.search)
+                .get("number");
+
+        const statusElement =
+            document.getElementById("status");
+
+        async function verifyCertificate() {
+
+            if (!certificateNumber) {
+                showInvalid("INVALID VERIFICATION LINK");
+                return;
+            }
+
+            try {
+
+                // Use the same server that serves this webpage
+                const response = await fetch(
+                    "/certificates/verify/" +
+                    encodeURIComponent(certificateNumber)
+                );
+
+                if (!response.ok) {
+
+                    if (response.status === 404) {
+                        showInvalid("CERTIFICATE NOT FOUND");
+                    } else {
+                        showInvalid("VERIFICATION FAILED");
+                    }
+
+                    return;
+                }
+
+                const certificate = await response.json();
+
+                if (!certificate.certificateNumber ||
+                    certificate.status?.toUpperCase() !== "ISSUED") {
+
+                    showInvalid("CERTIFICATE NOT VALID");
+                    return;
+                }
+
+                statusElement.textContent =
+                    "✓ CERTIFICATE VERIFIED";
+
+                statusElement.className =
+                    "status verified";
+
+                document.getElementById("certificateNumber")
+                    .textContent = certificate.certificateNumber;
+
+                document.getElementById("recipientName")
+                    .textContent = certificate.recipientName;
+
+                document.getElementById("courseName")
+                    .textContent = certificate.courseName;
+
+                document.getElementById("issueDate")
+                    .textContent = certificate.issueDate;
+
+                document.getElementById("certificateStatus")
+                    .textContent = certificate.status;
+
+                document.getElementById("details")
+                    .style.display = "block";
+
+            } catch (error) {
+
+                showInvalid(
+                    "UNABLE TO CONNECT TO VERIFICATION SERVER"
+                );
+
+                console.error(error);
+            }
+        }
+
+        function showInvalid(message) {
+
+            statusElement.textContent = "✕ " + message;
+
+            statusElement.className =
+                "status invalid";
+        }
+
+        verifyCertificate();
+
+    </script>
+
+</body>
+</html>
