@@ -40,7 +40,7 @@ services:
   autoDeployTrigger: commit
   rootDir: gateway/
 - type: web
-  name: certiverify-verification
+  name: certiverify-vertification
   runtime: docker
   repo: https://github.com/Poonisha/certiverify
   plan: free
