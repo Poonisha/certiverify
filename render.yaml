@@ -1,0 +1,124 @@
+# Exported from Render on 2026-11-28T23:19:14Z
+version: "1"
+services:
+- type: web
+  name: certiverify-auth
+  runtime: docker
+  repo: https://github.com/Poonisha/certiverify
+  plan: free
+  envVars:
+  - key: SPRING_DATASOURCE_URL
+    sync: false
+  - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+    sync: false
+  - key: JWT_SECRET
+    sync: false
+  - key: SPRING_DATASOURCE_PASSWORD
+    fromDatabase:
+      name: certiverify-db
+      property: password
+  - key: SPRING_DATASOURCE_USERNAME
+    sync: false
+  region: ohio
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: commit
+  rootDir: Auth-service/
+- type: web
+  name: certiverify-gateway
+  runtime: docker
+  repo: https://github.com/Poonisha/certiverify
+  plan: free
+  envVars:
+  - key: JWT_SECRET
+    sync: false
+  - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+    sync: false
+  region: ohio
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: commit
+  rootDir: gateway/
+- type: web
+  name: certiverify-verification
+  runtime: docker
+  repo: https://github.com/Poonisha/certiverify
+  plan: free
+  envVars:
+  - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+    sync: false
+  - key: SPRING_DATASOURCE_URL
+    sync: false
+  - key: SPRING_DATASOURCE_PASSWORD
+    fromDatabase:
+      name: certiverify-db
+      property: password
+  - key: SPRING_DATASOURCE_USERNAME
+    sync: false
+  region: ohio
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: commit
+  rootDir: vertification-service
+- type: web
+  name: certiverify-certification
+  runtime: docker
+  repo: https://github.com/Poonisha/certiverify
+  plan: free
+  envVars:
+  - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+    sync: false
+  - key: SPRING_DATASOURCE_PASSWORD
+    fromDatabase:
+      name: certiverify-db
+      property: password
+  - key: SPRING_DATASOURCE_USERNAME
+    sync: false
+  - key: SPRING_DATASOURCE_URL
+    sync: false
+  region: ohio
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: commit
+  rootDir: certification-service
+- type: web
+  name: certiverify-application
+  runtime: docker
+  repo: https://github.com/Poonisha/certiverify
+  plan: free
+  envVars:
+  - key: SPRING_DATASOURCE_URL
+    sync: false
+  - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+    sync: false
+  - key: SPRING_DATASOURCE_PASSWORD
+    fromDatabase:
+      name: certiverify-db
+      property: password
+  - key: SPRING_DATASOURCE_USERNAME
+    sync: false
+  region: ohio
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: commit
+  rootDir: Application-service
+- type: web
+  name: certiverify
+  runtime: docker
+  repo: https://github.com/Poonisha/certiverify
+  plan: free
+  region: ohio
+  dockerContext: .
+  dockerfilePath: ./Dockerfile
+  autoDeployTrigger: commit
+  rootDir: eurekaserver7
+databases:
+- name: certiverify-db
+  databaseName: certiverify_db_0p4v
+  user: certiverify_db_0p4v_user
+  plan: free
+  region: ohio
+  ipAllowList:
+  - source: 0.0.0.0/0
+    description: everywhere
+  postgresMajorVersion: "18"
